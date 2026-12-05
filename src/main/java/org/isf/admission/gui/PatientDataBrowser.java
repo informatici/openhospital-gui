@@ -1,6 +1,6 @@
 /*
  * Open Hospital (www.open-hospital.org)
- * Copyright © 2006-2023 Informatici Senza Frontiere (info@informaticisenzafrontiere.org)
+ * Copyright © 2006-2026 Informatici Senza Frontiere (info@informaticisenzafrontiere.org)
  *
  * Open Hospital is a free and open source software for healthcare data management.
  *
@@ -36,7 +36,6 @@ import java.util.EventListener;
 import java.util.List;
 
 import javax.swing.JButton;
-import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -64,6 +63,7 @@ import org.isf.opd.model.Opd;
 import org.isf.patient.gui.PatientInsert;
 import org.isf.patient.gui.PatientInsertExtended.PatientListener;
 import org.isf.patient.gui.PatientSummary;
+import org.isf.patient.manager.PatientBrowserManager;
 import org.isf.patient.model.Patient;
 import org.isf.utils.exception.OHServiceException;
 import org.isf.utils.exception.gui.OHServiceExceptionUtil;
@@ -137,7 +137,7 @@ public class PatientDataBrowser extends ModalJFrame implements
 	}
 
 	private Patient patient;
-	private JFrame admittedPatientWindow;
+	private AdmittedPatientBrowser admittedPatientWindow;
 	
 
 	public PatientDataBrowser(AdmittedPatientBrowser parentWindow,  Patient myPatient) {
@@ -189,6 +189,7 @@ public class PatientDataBrowser extends ModalJFrame implements
 	private OpdBrowserManager opdBrowserManager = Context.getApplicationContext().getBean(OpdBrowserManager.class);
 	private AdmissionBrowserManager admissionBrowserManager = Context.getApplicationContext().getBean(AdmissionBrowserManager.class);
 	private DiseaseBrowserManager diseaseBrowserManager = Context.getApplicationContext().getBean(DiseaseBrowserManager.class);
+	private PatientBrowserManager patientBrowserManager = Context.getApplicationContext().getBean(PatientBrowserManager.class);
 
 	private List<Admission> admList;
 	private List<Disease> disease;
@@ -243,6 +244,9 @@ public class PatientDataBrowser extends ModalJFrame implements
 		if (MainMenu.checkUserGrants("btndatamalnut")) {
 			buttonPanel.add(getMalnutritionButton(), null);
 		}
+		if (MainMenu.checkUserGrants("btnpatientanonymize")) {
+			buttonPanel.add(getAnonymizeButton(), null);
+		}
 		buttonPanel.add(getCloseButton(), null);
 		return buttonPanel;
 	}
@@ -252,6 +256,7 @@ public class PatientDataBrowser extends ModalJFrame implements
 	private JButton editButton;
 	private JButton deleteButton;
 	private JButton malnutritionButton;
+	private JButton anonymizeButton;
 	
 	private JButton getCloseButton() {
 		if (closeButton == null) {
@@ -260,6 +265,32 @@ public class PatientDataBrowser extends ModalJFrame implements
 			closeButton.addActionListener(actionEvent -> dispose());
 		}
 		return closeButton;
+	}
+
+	private JButton getAnonymizeButton() {
+		if (anonymizeButton == null) {
+			anonymizeButton = new JButton(MessageBundle.getMessage("angal.admission.anonymizepatient.btn"));
+			anonymizeButton.setMnemonic(MessageBundle.getMnemonic("angal.admission.anonymizepatient.btn.key"));
+			anonymizeButton.addActionListener(actionEvent -> {
+				// overwriting the personal data is irreversible, so ask for an explicit confirmation
+				int n = MessageDialog.yesNo(this, "angal.admission.anonymizepatientirreversible.fmt.msg", patient.getName());
+				if (n == JOptionPane.YES_OPTION) {
+					try {
+						patient = patientBrowserManager.anonymizePatient(patient.getCode());
+					} catch (OHServiceException e) {
+						OHServiceExceptionUtil.showMessages(e);
+						return;
+					}
+					admittedPatientWindow.patientUpdated(new AWTEvent(patient, AWTEvent.RESERVED_ID_MAX + 1) {
+
+						private static final long serialVersionUID = 1L;
+					});
+					MessageDialog.info(this, "angal.admission.thepatienthasbeenanonymized.msg");
+					patientUpdated(null);
+				}
+			});
+		}
+		return anonymizeButton;
 	}
 
 	private JButton getEditButton() {
