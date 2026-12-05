@@ -1,6 +1,6 @@
 /*
  * Open Hospital (www.open-hospital.org)
- * Copyright © 2006-2026 Informatici Senza Frontiere (info@informaticisenzafrontiere.org)
+ * Copyright © 2006-2025 Informatici Senza Frontiere (info@informaticisenzafrontiere.org)
  *
  * Open Hospital is a free and open source software for healthcare data management.
  *
@@ -441,7 +441,6 @@ public class PatientInsert extends JDialog implements ActionListener {
 			jFirstNameTextField = new JTextField(15);
 			if (!insert) {
 				jFirstNameTextField.setText(patient.getFirstName());
-				jFirstNameTextField.setEnabled(!patient.isAnonymized());
 			}
 		}
 		return jFirstNameTextField;
@@ -470,7 +469,6 @@ public class PatientInsert extends JDialog implements ActionListener {
 			jSecondNameTextField = new JTextField(15);
 			if (!insert) {
 				jSecondNameTextField.setText(patient.getSecondName());
-				jSecondNameTextField.setEnabled(!patient.isAnonymized());
 			}
 			
 		}
@@ -532,7 +530,6 @@ public class PatientInsert extends JDialog implements ActionListener {
 			jAddressTextField = new JTextField(15);
 			if (!insert) {
 				jAddressTextField.setText(patient.getAddress());
-				jAddressTextField.setEnabled(!patient.isAnonymized());
 			}
 		}
 		return jAddressTextField;
@@ -562,7 +559,6 @@ public class PatientInsert extends JDialog implements ActionListener {
 			jCityTextField = new JTextField(15);
 			if (!insert) {
 				jCityTextField.setText(patient.getCity());
-				jCityTextField.setEnabled(!patient.isAnonymized());
 			}
 		}
 		return jCityTextField;
@@ -592,7 +588,6 @@ public class PatientInsert extends JDialog implements ActionListener {
 			jTelephoneTextField = new JTextField(15);
 			if (!insert) {
 				jTelephoneTextField.setText(patient.getTelephone());
-				jTelephoneTextField.setEnabled(!patient.isAnonymized());
 			}
 		}
 		return jTelephoneTextField;
@@ -622,7 +617,6 @@ public class PatientInsert extends JDialog implements ActionListener {
 			jNextKinTextField = new JTextField(15);
 			if (!insert) {
 				jNextKinTextField.setText(patient.getNextKin());
-				jNextKinTextField.setEnabled(!patient.isAnonymized());
 			}
 		}
 		return jNextKinTextField;
