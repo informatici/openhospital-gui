@@ -322,14 +322,7 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 		// remember selected row
 		int row = table.getSelectedRow();
 
-		for (int i = 0; i < pPatient.size(); i++) {
-			if (pPatient.get(i).getPatient().getCode().equals(u.getCode())) {
-				Admission admission = pPatient.get(i).getAdmission();
-				pPatient.remove(i);
-				pPatient.add(i, new AdmittedPatient(u, admission));
-				break;
-			}
-		}
+		replacePatient(u);
 		loadPatientsWithOpenIssues();
 		lastKey = "";
 		filterPatient(searchString.getText());
@@ -1136,6 +1129,15 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 			patientsWithOpenIssues = patientAdminIssueManager.getCodesOfPatientsWithOpenIssues();
 		} catch (OHServiceException e) {
 			OHServiceExceptionUtil.showMessages(e);
+		}
+	}
+
+	private void replacePatient(Patient updated) {
+		for (int i = 0; i < pPatient.size(); i++) {
+			if (pPatient.get(i).getPatient().getCode().equals(updated.getCode())) {
+				pPatient.set(i, new AdmittedPatient(updated, pPatient.get(i).getAdmission()));
+				break;
+			}
 		}
 	}
 
