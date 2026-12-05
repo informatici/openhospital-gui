@@ -322,14 +322,7 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 		// remember selected row
 		int row = table.getSelectedRow();
 
-		for (int i = 0; i < pPatient.size(); i++) {
-			if (pPatient.get(i).getPatient().getCode().equals(u.getCode())) {
-				Admission admission = pPatient.get(i).getAdmission();
-				pPatient.remove(i);
-				pPatient.add(i, new AdmittedPatient(u, admission));
-				break;
-			}
-		}
+		replacePatient(u);
 		loadPatientsWithOpenIssues();
 		lastKey = "";
 		filterPatient(searchString.getText());
@@ -704,6 +697,9 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 		if (MainMenu.checkUserGrants("btnadmdel")) {
 			buttonPanel.add(getButtonDelete());
 		}
+		if (MainMenu.checkUserGrants("btnpatientanonymize")) {
+			buttonPanel.add(getButtonAnonymize());
+		}
 		if (MainMenu.checkUserGrants("btnadmadm")) {
 			buttonPanel.add(getButtonAdmission());
 		}
@@ -885,6 +881,33 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 			}
 		});
 		return buttonDel;
+	}
+
+	private JButton getButtonAnonymize() {
+		JButton buttonAnonymize = new JButton(MessageBundle.getMessage("angal.admission.anonymizepatient.btn"));
+		buttonAnonymize.setMnemonic(MessageBundle.getMnemonic("angal.admission.anonymizepatient.btn.key"));
+		buttonAnonymize.addActionListener(actionEvent -> {
+			if (table.getSelectedRow() < 0) {
+				MessageDialog.error(this, "angal.common.pleaseselectapatient.msg");
+				return;
+			}
+			patient = (AdmittedPatient) table.getValueAt(table.getSelectedRow(), -1);
+			Patient pat = patient.getPatient();
+
+			// overwriting the personal data is irreversible, so ask for an explicit confirmation
+			int n = MessageDialog.yesNo(this, "angal.admission.anonymizepatientirreversible.fmt.msg", pat.getName());
+			if (n == JOptionPane.YES_OPTION) {
+				try {
+					// the list keeps the patients it loaded: put the anonymized one in place of the old data
+					replacePatient(patientBrowserManager.anonymizePatient(pat.getCode()));
+					MessageDialog.info(this, "angal.admission.thepatienthasbeenanonymized.msg");
+					filterPatient(searchString.getText());
+				} catch (OHServiceException e) {
+					OHServiceExceptionUtil.showMessages(e);
+				}
+			}
+		});
+		return buttonAnonymize;
 	}
 
 	private JButton getButtonAdmission() {
@@ -1136,6 +1159,15 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 			patientsWithOpenIssues = patientAdminIssueManager.getCodesOfPatientsWithOpenIssues();
 		} catch (OHServiceException e) {
 			OHServiceExceptionUtil.showMessages(e);
+		}
+	}
+
+	private void replacePatient(Patient updated) {
+		for (int i = 0; i < pPatient.size(); i++) {
+			if (pPatient.get(i).getPatient().getCode().equals(updated.getCode())) {
+				pPatient.set(i, new AdmittedPatient(updated, pPatient.get(i).getAdmission()));
+				break;
+			}
 		}
 	}
 
