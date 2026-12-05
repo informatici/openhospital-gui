@@ -894,7 +894,7 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 			patient = (AdmittedPatient) table.getValueAt(table.getSelectedRow(), -1);
 			Patient pat = patient.getPatient();
 
-			// GDPR Art. 17: overwriting the personal data is irreversible, so ask for an explicit confirmation
+			// overwriting the personal data is irreversible, so ask for an explicit confirmation
 			int n = MessageDialog.yesNo(this, "angal.admission.anonymizepatientirreversible.fmt.msg", pat.getName());
 			if (n == JOptionPane.YES_OPTION) {
 				try {
