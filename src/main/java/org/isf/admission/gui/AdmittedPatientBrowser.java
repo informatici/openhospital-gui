@@ -322,14 +322,7 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 		// remember selected row
 		int row = table.getSelectedRow();
 
-		for (int i = 0; i < pPatient.size(); i++) {
-			if (pPatient.get(i).getPatient().getCode().equals(u.getCode())) {
-				Admission admission = pPatient.get(i).getAdmission();
-				pPatient.remove(i);
-				pPatient.add(i, new AdmittedPatient(u, admission));
-				break;
-			}
-		}
+		replacePatient(u);
 		loadPatientsWithOpenIssues();
 		lastKey = "";
 		filterPatient(searchString.getText());
@@ -905,7 +898,8 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 			int n = MessageDialog.yesNo(this, "angal.admission.anonymizepatientirreversible.fmt.msg", pat.getName());
 			if (n == JOptionPane.YES_OPTION) {
 				try {
-					patientBrowserManager.anonymizePatient(pat.getCode());
+					// the list keeps the patients it loaded: put the anonymized one in place of the old data
+					replacePatient(patientBrowserManager.anonymizePatient(pat.getCode()));
 					MessageDialog.info(this, "angal.admission.thepatienthasbeenanonymized.msg");
 					filterPatient(searchString.getText());
 				} catch (OHServiceException e) {
@@ -1165,6 +1159,15 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 			patientsWithOpenIssues = patientAdminIssueManager.getCodesOfPatientsWithOpenIssues();
 		} catch (OHServiceException e) {
 			OHServiceExceptionUtil.showMessages(e);
+		}
+	}
+
+	private void replacePatient(Patient updated) {
+		for (int i = 0; i < pPatient.size(); i++) {
+			if (pPatient.get(i).getPatient().getCode().equals(updated.getCode())) {
+				pPatient.set(i, new AdmittedPatient(updated, pPatient.get(i).getAdmission()));
+				break;
+			}
 		}
 	}
 

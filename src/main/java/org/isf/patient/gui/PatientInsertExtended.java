@@ -1056,6 +1056,7 @@ public class PatientInsertExtended extends JDialog {
 			jNextKinTextField = new JTextField(15);
 			if (!insert) {
 				jNextKinTextField.setText(patient.getNextKin());
+				jNextKinTextField.setEnabled(!patient.isAnonymized());
 			}
 		}
 		return jNextKinTextField;
@@ -1095,6 +1096,7 @@ public class PatientInsertExtended extends JDialog {
 
 			if (!insert) {
 				jMaritalStatusComboBox.setSelectedItem(patientBrowserManager.getMaritalTranslated(patient.getMaritalStatus()));
+				jMaritalStatusComboBox.setEnabled(!patient.isAnonymized());
 			}
 		}
 		return jMaritalPanel;
@@ -1350,6 +1352,8 @@ public class PatientInsertExtended extends JDialog {
 	private JRadioButton getJAgeTypeAge() {
 		if (jAgeTypeAge == null) {
 			jAgeTypeAge = new JRadioButton(MessageBundle.getMessage("angal.patient.modeage.btn"));
+			// the age of an anonymized patient comes from the stored birth year and cannot be changed
+			jAgeTypeAge.setEnabled(!patient.isAnonymized());
 			jAgeTypeAge.setFocusable(false);
 		}
 		return jAgeTypeAge;
@@ -1363,6 +1367,7 @@ public class PatientInsertExtended extends JDialog {
 	private JRadioButton getJAgeTypeBirthDate() {
 		if (jAgeTypeBirthDate == null) {
 			jAgeTypeBirthDate = new JRadioButton(MessageBundle.getMessage("angal.patient.modebdate.btn"));
+			jAgeTypeBirthDate.setEnabled(!patient.isAnonymized());
 			jAgeTypeBirthDate.setFocusable(false);
 		}
 		return jAgeTypeBirthDate;
@@ -1376,6 +1381,7 @@ public class PatientInsertExtended extends JDialog {
 	private JRadioButton getJAgeTypeDescription() {
 		if (jAgeTypeDescription == null) {
 			jAgeTypeDescription = new JRadioButton(MessageBundle.getMessage("angal.patient.modedescription.btn"));
+			jAgeTypeDescription.setEnabled(!patient.isAnonymized());
 			jAgeTypeDescription.setFocusable(false);
 		}
 		return jAgeTypeDescription;
@@ -1517,6 +1523,7 @@ public class PatientInsertExtended extends JDialog {
 	private JTextField getJAgeFieldYears() {
 		if (jAgeYears == null) {
 			jAgeYears = new JTextField("0", 3);
+			jAgeYears.setEnabled(!patient.isAnonymized());
 			jAgeYears.addFocusListener(new FocusListener() {
 
 				@Override
@@ -1540,6 +1547,7 @@ public class PatientInsertExtended extends JDialog {
 	private JTextField getJAgeFieldMonths() {
 		if (jAgeMonths == null) {
 			jAgeMonths = new JTextField("0", 3);
+			jAgeMonths.setEnabled(!patient.isAnonymized());
 			jAgeMonths.addFocusListener(new FocusListener() {
 
 				@Override
@@ -1563,6 +1571,7 @@ public class PatientInsertExtended extends JDialog {
 	private JTextField getJAgeFieldDays() {
 		if (jAgeDays == null) {
 			jAgeDays = new JTextField("0", 3);
+			jAgeDays.setEnabled(!patient.isAnonymized());
 			jAgeDays.addFocusListener(new FocusListener() {
 
 				@Override
@@ -1748,6 +1757,7 @@ public class PatientInsertExtended extends JDialog {
 
 			if (!insert) {
 				jProfessionComboBox.setSelectedItem(patientBrowserManager.getProfessionTranslated(patient.getProfession()));
+				jProfessionComboBox.setEnabled(!patient.isAnonymized());
 			}
 		}
 		return jProfessionPanel;
@@ -2186,7 +2196,8 @@ public class PatientInsertExtended extends JDialog {
 			} catch (OHServiceException e) {
 				OHServiceExceptionUtil.showMessages(e);
 			}
-			if (photoPanel != null) {
+			// an anonymized patient cannot have a profile photo again
+			if (photoPanel != null && !patient.isAnonymized()) {
 				jRightPanel.add(photoPanel, BorderLayout.NORTH);
 			}
 			jRightPanel.add(getJNoteScrollPane(), BorderLayout.CENTER);
