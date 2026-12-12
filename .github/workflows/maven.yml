@@ -76,6 +76,7 @@ jobs:
           distribution: 'zulu'
           java-version: 17
           java-package: jdk
+          problem-matcher: true
 
       - name: Checkout core
         run: |
