@@ -35,7 +35,12 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.time.LocalDate;
 import java.time.Period;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.EventListener;
+import java.util.List;
+import java.util.Optional;
+import java.util.StringTokenizer;
+import java.util.Objects;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -496,7 +501,7 @@ public class PatientInsertExtended extends JDialog {
 									}
                                 }
                             } catch (OHServiceException e) {
-                                MessageDialog.error(this, MessageBundle.getMessage("angal.patient.identifier.error"));
+                                MessageDialog.error(this, MessageBundle.getMessage("angal.patient.identifier.msg"));
 								return;
                             }
 							patient.setIdentifier(identifier);

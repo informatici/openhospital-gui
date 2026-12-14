@@ -530,7 +530,7 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 			});
 		}
 		identifierPanel.add(identifierTextField, BorderLayout.CENTER);
-		identifierPanel = setMyBorder(identifierPanel, MessageBundle.getMessage("angal.patient.identifier"));
+		identifierPanel = setMyBorder(identifierPanel, MessageBundle.getMessage("angal.patient.identifier.border"));
 
 		JPanel searchPanel = new JPanel(new BorderLayout());
 		searchPanel.setPreferredSize(new Dimension(PANEL_WIDTH, 20));
