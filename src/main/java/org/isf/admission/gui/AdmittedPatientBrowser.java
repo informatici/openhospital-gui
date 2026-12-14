@@ -144,7 +144,7 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 	private JCheckBox[] wardCheck;
 	private JCheckBox adminIssuesCheck;
 	private Set<Integer> patientsWithOpenIssues = Set.of();
-	private JTextField patientIdentifierTextField;
+	private JTextField identifierTextField;
 	private JTextField searchString;
 	private JButton jSearchButton;
 	private JButton jButtonExamination;
@@ -506,10 +506,10 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 
 		JPanel identifierPanel = new JPanel(new BorderLayout());
 		identifierPanel.setPreferredSize(new Dimension(PANEL_WIDTH, 20));
-		patientIdentifierTextField = new JTextField();
-		patientIdentifierTextField.setColumns(15);
+		identifierTextField = new JTextField();
+		identifierTextField.setColumns(15);
 		if (GeneralData.ENHANCEDSEARCH) {
-			patientIdentifierTextField.addKeyListener(new KeyAdapter() {
+			identifierTextField.addKeyListener(new KeyAdapter() {
 
 				@Override
 				public void keyPressed(KeyEvent e) {
@@ -519,7 +519,7 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 				}
 			});
 		} else {
-			patientIdentifierTextField.addKeyListener(new KeyAdapter() {
+			identifierTextField.addKeyListener(new KeyAdapter() {
 
 				@Override
 				public void keyReleased(KeyEvent e) {
@@ -529,7 +529,7 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 				}
 			});
 		}
-		identifierPanel.add(patientIdentifierTextField, BorderLayout.CENTER);
+		identifierPanel.add(identifierTextField, BorderLayout.CENTER);
 		identifierPanel = setMyBorder(identifierPanel, MessageBundle.getMessage("angal.patient.identifier"));
 
 		JPanel searchPanel = new JPanel(new BorderLayout());
@@ -1185,7 +1185,7 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 				!patientAgeFromTextField.getText().isEmpty() || //
 				!patientAgeToTextField.getText().isEmpty() || //
 				patientSexBox.getSelectedIndex() > 0 || //
-				!patientIdentifierTextField.getText().isEmpty() || //
+				!identifierTextField.getText().isEmpty() || //
 				!searchString.getText().isEmpty();
 		if (!isFilteredList) {
 			int ok = MessageDialog.okCancel(this, "angal.common.thiscouldretrievealargeamountofdataproceed.msg");
@@ -1307,7 +1307,7 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 					continue;
 				}
 
-				String identifierFilter = patientIdentifierTextField.getText().trim();
+				String identifierFilter = identifierTextField.getText().trim();
 				if (!identifierFilter.isEmpty()) {
 					String identifier = ap.getPatient().getIdentifier();
 					if (identifier == null || !NormalizeString.normalizeContains(identifier.toLowerCase(), identifierFilter.toLowerCase())) {
