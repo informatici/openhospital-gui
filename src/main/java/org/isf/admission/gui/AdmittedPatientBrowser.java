@@ -144,6 +144,7 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 	private JCheckBox[] wardCheck;
 	private JCheckBox adminIssuesCheck;
 	private Set<Integer> patientsWithOpenIssues = Set.of();
+	private JTextField patientIdentifierTextField;
 	private JTextField searchString;
 	private JButton jSearchButton;
 	private JButton jButtonExamination;
@@ -503,6 +504,34 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 		adminIssuesPanel.add(adminIssuesCheck, BorderLayout.CENTER);
 		adminIssuesPanel = setMyBorder(adminIssuesPanel, MessageBundle.getMessage("angal.patadminissue.border"));
 
+		JPanel identifierPanel = new JPanel(new BorderLayout());
+		identifierPanel.setPreferredSize(new Dimension(PANEL_WIDTH, 20));
+		patientIdentifierTextField = new JTextField();
+		patientIdentifierTextField.setColumns(15);
+		if (GeneralData.ENHANCEDSEARCH) {
+			patientIdentifierTextField.addKeyListener(new KeyAdapter() {
+
+				@Override
+				public void keyPressed(KeyEvent e) {
+					if (e.getKeyCode() == KeyEvent.VK_ENTER) {
+						jSearchButton.doClick();
+					}
+				}
+			});
+		} else {
+			patientIdentifierTextField.addKeyListener(new KeyAdapter() {
+
+				@Override
+				public void keyReleased(KeyEvent e) {
+					lastKey = "";
+					table.setModel(new AdmittedPatientBrowserModel(searchString.getText()));
+					rowCounter.setText(MessageBundle.formatMessage("angal.admission.count.fmt.txt", table.getRowCount()));
+				}
+			});
+		}
+		identifierPanel.add(patientIdentifierTextField, BorderLayout.CENTER);
+		identifierPanel = setMyBorder(identifierPanel, MessageBundle.getMessage("angal.patient.identifier"));
+
 		JPanel searchPanel = new JPanel(new BorderLayout());
 		searchPanel.setPreferredSize(new Dimension(PANEL_WIDTH, 20));
 		searchString = new JTextField();
@@ -565,6 +594,7 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 										.addComponent(agePanel, width, width, width) //
 										.addComponent(sexPanel, width, width, width) //
 										.addComponent(adminIssuesPanel, width, width, width) //
+										.addComponent(identifierPanel, width, width, width) //
 										.addComponent(searchPanel, width, width, width)));
 
 		layout.setVerticalGroup(layout.createSequentialGroup()
@@ -581,6 +611,9 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 										GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)) //
 						.addPreferredGap(ComponentPlacement.RELATED)
 						.addGroup(layout.createParallelGroup(Alignment.BASELINE).addComponent(adminIssuesPanel, GroupLayout.DEFAULT_SIZE,
+										GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)) //
+						.addPreferredGap(ComponentPlacement.RELATED)
+						.addGroup(layout.createParallelGroup(Alignment.BASELINE).addComponent(identifierPanel, GroupLayout.DEFAULT_SIZE,
 										GroupLayout.PREFERRED_SIZE, GroupLayout.PREFERRED_SIZE)) //
 						.addPreferredGap(ComponentPlacement.RELATED, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
 						.addGroup(layout.createParallelGroup(Alignment.BASELINE) //
@@ -1152,6 +1185,7 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 				!patientAgeFromTextField.getText().isEmpty() || //
 				!patientAgeToTextField.getText().isEmpty() || //
 				patientSexBox.getSelectedIndex() > 0 || //
+				!patientIdentifierTextField.getText().isEmpty() || //
 				!searchString.getText().isEmpty();
 		if (!isFilteredList) {
 			int ok = MessageDialog.okCancel(this, "angal.common.thiscouldretrievealargeamountofdataproceed.msg");
@@ -1271,6 +1305,14 @@ public class AdmittedPatientBrowser extends ModalJFrame implements PatientInsert
 
 				if (adminIssuesCheck.isSelected() && !patientsWithOpenIssues.contains(ap.getPatient().getCode())) {
 					continue;
+				}
+
+				String identifierFilter = patientIdentifierTextField.getText().trim();
+				if (!identifierFilter.isEmpty()) {
+					String identifier = ap.getPatient().getIdentifier();
+					if (identifier == null || !NormalizeString.normalizeContains(identifier.toLowerCase(), identifierFilter.toLowerCase())) {
+						continue;
+					}
 				}
 
 				if (key != null) {
