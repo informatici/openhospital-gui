@@ -40,6 +40,7 @@ import java.util.EventListener;
 import java.util.List;
 import java.util.Optional;
 import java.util.StringTokenizer;
+import java.util.Objects;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -67,6 +68,7 @@ import javax.swing.border.TitledBorder;
 import javax.swing.event.AncestorEvent;
 import javax.swing.event.AncestorListener;
 import javax.swing.event.EventListenerList;
+import javax.swing.text.AbstractDocument;
 
 import org.isf.agetype.manager.AgeTypeBrowserManager;
 import org.isf.agetype.model.AgeType;
@@ -178,6 +180,13 @@ public class PatientInsertExtended extends JDialog {
 	// COMPONENTS: Anagraph
 	private JPanel jDataContainPanel;
 	private JPanel jAnagraphPanel;
+
+	// Identifier Components:
+	private JPanel jIdentifier;
+	private JPanel jIdentifierLabelPanel;
+	private JPanel jIdentifierFieldPanel;
+	private JLabel jIdentifierLabel;
+	private JTextField jIdentifierTextField;
 
 	// First Name Components:
 	private JPanel jFirstName;
@@ -448,6 +457,7 @@ public class PatientInsertExtended extends JDialog {
 				boolean ok = true;
 				String firstName = jFirstNameTextField.getText().trim();
 				String secondName = jSecondNameTextField.getText().trim();
+				String identifier = jIdentifierTextField.getText().trim();
 
 				if (firstName.isEmpty()) {
 					MessageDialog.error(this, "angal.patient.insertfirstname.msg");
@@ -481,6 +491,21 @@ public class PatientInsertExtended extends JDialog {
 					}
 
 					if (ok) {
+						if (!identifier.isBlank()) {
+                            try {
+                                if (patientBrowserManager.isPatientIdentifierPresent(identifier)) {
+									int choice = JOptionPane.showConfirmDialog(this, MessageBundle.getMessage("angal.patient.identifieralreadyused.msg"), MessageBundle.getMessage("angal.patient.openissue.title"),
+											JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+									if (choice != JOptionPane.OK_OPTION) {
+										return;
+									}
+                                }
+                            } catch (OHServiceException e) {
+                                MessageDialog.error(this, MessageBundle.getMessage("angal.patient.identifier.msg"));
+								return;
+                            }
+							patient.setIdentifier(identifier);
+                        }
 						patient.setFirstName(firstName);
 						patient.setSecondName(secondName);
 
@@ -568,6 +593,21 @@ public class PatientInsertExtended extends JDialog {
 					if (!consensus.isConsensusFlag()) {
 						MessageDialog.error(null, "angal.patient.consensus.consensus.mandatory.msg");
 						return;
+					}
+					if (!identifier.isBlank()) {
+                        try {
+                            if (patientBrowserManager.isPatientIdentifierPresent(identifier) && !Objects.equals(patient.getIdentifier(), identifier)) {
+								int choice = JOptionPane.showConfirmDialog(this, MessageBundle.getMessage("angal.patient.identifieralreadyused.msg"), MessageBundle.getMessage("angal.patient.openissue.title"),
+										JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+								if (choice != JOptionPane.OK_OPTION) {
+									return;
+								}
+                            }
+                        } catch (OHServiceException e) {
+							MessageDialog.error(this, MessageBundle.getMessage("angal.patient.identifier.error"));
+							return;
+                        }
+						patient.setIdentifier(identifier);
 					}
 					patient.setFirstName(firstName);
 					patient.setSecondName(secondName);
@@ -1140,6 +1180,7 @@ public class PatientInsertExtended extends JDialog {
 			jAnagraphPanel = new JPanel();
 			jAnagraphPanel.setLayout(new BoxLayout(jAnagraphPanel, BoxLayout.Y_AXIS));
 			jAnagraphPanel = setMyBorder(jAnagraphPanel, "");
+			jAnagraphPanel.add(getJIdentifier(), null);
 			jAnagraphPanel.add(getJFirstName(), null);
 			jAnagraphPanel.add(getJSecondName(), null);
 			jAnagraphPanel.add(getJTaxCodePanel(), null);
@@ -1187,6 +1228,74 @@ public class PatientInsertExtended extends JDialog {
 			jSecondNameFieldPanel.add(getJSecondNameTextField(), null);
 		}
 		return jSecondNameFieldPanel;
+	}
+
+	/**
+	 * This method initializes jIdentifier
+	 *
+	 * @return javax.swing.JPanel
+	 */
+	private JPanel getJIdentifier() {
+		if (jIdentifier == null) {
+			jIdentifier = new JPanel();
+			jIdentifier.setLayout(new BorderLayout());
+			jIdentifier.add(getJIdentifierPanel(), BorderLayout.WEST);
+			jIdentifier.add(getJIdentifierFieldPanel(), BorderLayout.EAST);
+		}
+		return jIdentifier;
+	}
+
+	/**
+	 * This method initializes jIdentifierLabelPanel
+	 *
+	 * @return javax.swing.JPanel
+	 */
+	private JPanel getJIdentifierPanel() {
+		if (jIdentifierLabelPanel == null) {
+			jIdentifierLabelPanel = new JPanel();
+			jIdentifierLabelPanel.add(getJIdentifierLabel(), BorderLayout.EAST);
+		}
+		return jIdentifierLabelPanel;
+	}
+
+	/**
+	 * This method initializes jIdentifierFieldPanel
+	 *
+	 * @return javax.swing.JPanel
+	 */
+	private JPanel getJIdentifierFieldPanel() {
+		if (jIdentifierFieldPanel == null) {
+			jIdentifierFieldPanel = new JPanel();
+			jIdentifierFieldPanel.add(getJIdentifierTextField(), null);
+		}
+		return jIdentifierFieldPanel;
+	}
+
+	/**
+	 * This method initializes jIdentifierLabel
+	 *
+	 * @return javax.swing.JLabel
+	 */
+	private JLabel getJIdentifierLabel() {
+		if (jIdentifierLabel == null) {
+			jIdentifierLabel = new JLabel(MessageBundle.getMessage("angal.patient.identifier.label"));
+		}
+		return jIdentifierLabel;
+	}
+
+	/**
+	 * This method initializes jIdentifierTextField
+	 *
+	 * @return javax.swing.JTextField
+	 */
+	private JTextField getJIdentifierTextField() {
+		if (jIdentifierTextField == null) {
+			jIdentifierTextField = new JTextField(15);
+			if (!insert) {
+				jIdentifierTextField.setText(patient.getIdentifier());
+			}
+		}
+		return jIdentifierTextField;
 	}
 
 	/**
