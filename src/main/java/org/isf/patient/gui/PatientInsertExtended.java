@@ -1278,7 +1278,7 @@ public class PatientInsertExtended extends JDialog {
 	 */
 	private JLabel getJIdentifierLabel() {
 		if (jIdentifierLabel == null) {
-			jIdentifierLabel = new JLabel(MessageBundle.getMessage("angal.patient.identifier"));
+			jIdentifierLabel = new JLabel(MessageBundle.getMessage("angal.patient.identifier.label"));
 		}
 		return jIdentifierLabel;
 	}
