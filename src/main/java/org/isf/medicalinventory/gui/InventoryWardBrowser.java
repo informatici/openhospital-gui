@@ -68,10 +68,10 @@ import org.isf.utils.exception.gui.OHServiceExceptionUtil;
 import org.isf.utils.jobjects.GoodDateChooser;
 import org.isf.utils.jobjects.MessageDialog;
 import org.isf.utils.jobjects.ModalJFrame;
+import org.isf.utils.pagination.PagedResponse;
 import org.isf.utils.time.TimeTools;
 import org.isf.ward.manager.WardBrowserManager;
 import org.isf.ward.model.Ward;
-import org.springframework.data.domain.Page;
 
 public class InventoryWardBrowser extends ModalJFrame implements InventoryListener {
 
@@ -538,9 +538,9 @@ public class InventoryWardBrowser extends ModalJFrame implements InventoryListen
 			String status = medicalInventoryManager.getKeyByStatus(selectedStatus);
 			String type = InventoryType.ward.toString();
 			try {
-				Page<MedicalInventory> medInventorypage = medicalInventoryManager.getMedicalInventoryByParamsPageable(dateFrom, dateTo, status, type, page,
-					pageSize);
-				inventoryList = medInventorypage.getContent();
+				PagedResponse<MedicalInventory> medInventorypage = medicalInventoryManager.getMedicalInventoryByParamsPageable(dateFrom, dateTo, status, type,
+					page, pageSize);
+				inventoryList = medInventorypage.getData();
 			} catch (OHServiceException e) {
 				OHServiceExceptionUtil.showMessages(e);
 			}
