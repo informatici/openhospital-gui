@@ -309,7 +309,7 @@ public class LabNew extends ModalJFrame implements SelectionListener {
 					lab.setPatient(patientSelected);
 					lab.setStatus(LaboratoryStatus.done.toString());
 					int procedure = lab.getExam().getProcedure();
-					if ((procedure == 1 || procedure == 3) && lab.getResult().isEmpty()) {
+					if ((procedure == 1 || procedure == 3) && lab.getResult().isBlank()) {
 						MessageDialog.error(this, "angal.labnew.pleaseinsertavalidvalue");
 						// select the first exam with the missing value
 						jTableExams.setRowSelectionInterval(row, row);
@@ -392,6 +392,12 @@ public class LabNew extends ModalJFrame implements SelectionListener {
 							jComboBoxExamResults.addItem(exaRow.getDescription());
 						}
 					}
+				}
+				// the default result may not be one of the rows: without it the first row would be shown while the default is saved
+				String defaultResult = selectedExam.getDefaultResult();
+				if (jComboBoxExamResults.getItemCount() > 0 && !defaultResult.isEmpty()
+								&& exaRowArray.stream().noneMatch(exaRow -> defaultResult.equals(exaRow.getDescription()))) {
+					jComboBoxExamResults.insertItemAt(defaultResult, 0);
 				}
 				jComboBoxExamResults.setSelectedItem(selectedLab.getResult());
 				jComboBoxExamResults.addActionListener(actionEvent -> {
