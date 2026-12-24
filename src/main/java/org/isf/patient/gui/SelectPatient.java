@@ -366,19 +366,21 @@ public class SelectPatient extends JDialog implements PatientListener {
 			}
 		}
 
-		if (jTablePatient.getRowCount() == 0) {
-
-			patient = null;
-			updatePatientSummary();
-		}
+		// the rows have changed: the patient chosen before may not be the highlighted one any more
+		clearSelectedPatient();
 		if (jTablePatient.getRowCount() == 1) {
-
-			Patient selectedPatient = (Patient) jTablePatient.getValueAt(0, -1);
-			patient = reloadSelectedPatient(selectedPatient.getCode());
-			updatePatientSummary();
+			jTablePatient.setRowSelectionInterval(0, 0);
 		}
 		jTablePatient.updateUI();
 		jTextFieldSearchPatient.requestFocus();
+	}
+
+	private void clearSelectedPatient() {
+		jTablePatient.clearSelection();
+		if (patient != null) {
+			patient = null;
+			updatePatientSummary();
+		}
 	}
 
 	private JLabel getJLabelSearch() {
@@ -450,6 +452,10 @@ public class SelectPatient extends JDialog implements PatientListener {
 			listSelectionModel.addListSelectionListener(selectionEvent -> {
 				if (!selectionEvent.getValueIsAdjusting()) {
 					int index = jTablePatient.getSelectedRow();
+					if (index < 0) {
+						clearSelectedPatient();
+						return;
+					}
 					Patient selectedPatient = (Patient) jTablePatient.getValueAt(index, -1);
 					patient = reloadSelectedPatient(selectedPatient.getCode());
 					updatePatientSummary();
@@ -665,5 +671,6 @@ public class SelectPatient extends JDialog implements PatientListener {
 	public void patientInserted(AWTEvent e) {
 		Patient patient = (Patient) e.getSource();
 		patSearch.add(0, patient);
+		clearSelectedPatient();
 	}
 }
