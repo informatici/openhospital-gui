@@ -219,6 +219,22 @@ class LabNewTest {
 		assertThat(examResults.get(1)).extracting(LaboratoryRow::getDescription).containsExactly("A");
 	}
 
+	@Test
+	void shouldRemoveTheMultipleResultsOfTheRemovedExam() throws Exception {
+		add(exam("01", 2, "", "A", "B"));
+		box("A").doClick();
+		add(exam("02", 2, "", "A", "B"));
+		box("B").doClick();
+
+		table.setRowSelectionInterval(0, 0);
+		((JButton) get("jButtonRemoveItem")).doClick();
+		table.setRowSelectionInterval(0, 0);
+
+		assertThat(checked()).containsExactly("B");
+		ok();
+		assertThat(examResults).hasSameSizeAs(examItems);
+	}
+
 	/** Presses the button that adds an exam and chooses the exam. */
 	private void add(Exam exam) throws Exception {
 		try (MockedConstruction<JDialog> dialog = mockConstruction(JDialog.class);

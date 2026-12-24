@@ -814,6 +814,7 @@ public class LabNew extends ModalJFrame implements SelectionListener {
 					MessageDialog.error(this, "angal.lab.pleaseselectanexam.msg");
 				} else {
 					examItems.remove(selectedRow);
+					examResults.remove(selectedRow);
 					jPanelResults.removeAll();
 					jTableExams.clearSelection();
 					jTableModel.fireTableDataChanged();
